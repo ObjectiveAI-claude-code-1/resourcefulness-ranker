@@ -1,0 +1,541 @@
+{
+  "type": "vector.function",
+  "description": "Rank founder groups by resourcefulness and unconventional thinking. Evaluates hacked_system narratives for genuine cleverness vs mere effort, career paths for pattern-breaking, built_things for constraint transcendence, and overall evidence of systems thinking and leverage-finding. Returns a probability distribution where higher scores indicate greater demonstrated resourcefulness.",
+  "input_schema": {
+    "type": "object",
+    "description": "Input for ranking founder groups by resourcefulness and unconventional thinking",
+    "properties": {
+      "items": {
+        "type": "array",
+        "description": "Array of founder groups to rank. Each group is an array of founder objects representing a founding team.",
+        "minItems": 2,
+        "items": {
+          "type": "array",
+          "description": "A founder group (founding team) containing one or more founder objects",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "description": "A founder with biographical information, experience history, and narrative responses",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Full name of the founder"
+              },
+              "age": {
+                "type": "integer",
+                "description": "Age of the founder in years"
+              },
+              "gender": {
+                "type": "string",
+                "description": "Gender of the founder"
+              },
+              "city": {
+                "type": "string",
+                "description": "Current city of residence"
+              },
+              "role": {
+                "type": "string",
+                "description": "Role in the founding team (e.g., CEO, CTO, COO)"
+              },
+              "percent_equity": {
+                "type": "integer",
+                "description": "Percentage of equity held by this founder"
+              },
+              "technical_founder": {
+                "type": "boolean",
+                "description": "Whether this founder is a technical founder"
+              },
+              "in_school": {
+                "type": "boolean",
+                "description": "Whether this founder is currently enrolled in school"
+              },
+              "commit_exclusively": {
+                "type": "boolean",
+                "description": "Whether this founder commits to working exclusively on this venture"
+              },
+              "education": {
+                "type": "array",
+                "description": "Education history",
+                "items": {
+                  "type": "object",
+                  "description": "An education entry",
+                  "properties": {
+                    "institution": {
+                      "type": "string",
+                      "description": "Name of the educational institution"
+                    },
+                    "degree": {
+                      "type": "string",
+                      "description": "Degree obtained or pursued"
+                    },
+                    "field": {
+                      "type": "string",
+                      "description": "Field of study"
+                    },
+                    "graduation_year": {
+                      "type": "integer",
+                      "description": "Year of graduation"
+                    }
+                  }
+                }
+              },
+              "work_history": {
+                "type": "array",
+                "description": "Work experience history",
+                "items": {
+                  "type": "object",
+                  "description": "A work history entry",
+                  "properties": {
+                    "company": {
+                      "type": "string",
+                      "description": "Name of the company"
+                    },
+                    "role": {
+                      "type": "string",
+                      "description": "Job title or role"
+                    },
+                    "description": {
+                      "type": "string",
+                      "description": "Description of responsibilities and achievements"
+                    },
+                    "start_year": {
+                      "type": "integer",
+                      "description": "Year started"
+                    },
+                    "end_year": {
+                      "type": "integer",
+                      "description": "Year ended (or current year if ongoing)"
+                    }
+                  }
+                }
+              },
+              "hacked_system": {
+                "type": "string",
+                "description": "Description of a time the founder found an unconventional way around obstacles"
+              },
+              "impressive_thing": {
+                "type": "string",
+                "description": "The most impressive accomplishment the founder can point to"
+              },
+              "built_things": {
+                "type": "string",
+                "description": "Description of things the founder has built"
+              },
+              "accolades": {
+                "type": "string",
+                "description": "Recognition and awards received"
+              }
+            },
+            "required": [
+              "name",
+              "role",
+              "percent_equity",
+              "technical_founder",
+              "in_school",
+              "commit_exclusively"
+            ]
+          }
+        }
+      }
+    },
+    "required": [
+      "items"
+    ]
+  },
+  "input_maps": [
+    {
+      "$starlark": "input['items']"
+    }
+  ],
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "map": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator assessing founder teams for GENUINE CLEVERNESS vs MERE EFFORT in their resourcefulness examples.\n\nGENUINE CLEVERNESS demonstrates:\n- Identification of leverage points and non-obvious interventions\n- Understanding where disproportionate returns come from small, targeted actions\n- Finding the fulcrum rather than pushing harder\n- Systems thinking that identifies unconventional points of intervention\n\nExamples of genuine cleverness:\n- \"I noticed conference speaker dinners were where VPs made decisions, so I volunteered to organize them and positioned myself as the connector\"\n- \"I realized our competitor's enterprise contracts had 90-day notice periods, so I timed our launch to coincide with renewal season\"\n- \"Instead of cold-calling, I created a tool that solved a pain point for our target buyers and open-sourced it\"\n\nMERE EFFORT describes:\n- Persistence without insight (\"I cold-called 500 companies until one said yes\")\n- Working harder rather than smarter (\"I worked 100-hour weeks\")\n- Applying uniform force rather than finding leverage points\n- Brute force approaches anyone could take with sufficient persistence\n\nEvaluate the founder group's hacked_system narratives and overall evidence. You must choose GENUINE CLEVERNESS or MERE EFFORT."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": {
+            "$starlark": "def format_founder(f, idx):\n    parts = ['--- FOUNDER ' + str(idx) + ' ---']\n    parts.append('Name: ' + str(f.get('name', 'Unknown')))\n    parts.append('Role: ' + str(f.get('role', 'Unknown')))\n    if f.get('hacked_system'):\n        parts.append('Hacked System: ' + str(f['hacked_system']))\n    if f.get('impressive_thing'):\n        parts.append('Impressive Thing: ' + str(f['impressive_thing']))\n    if f.get('built_things'):\n        parts.append('Built Things: ' + str(f['built_things']))\n    return '\\n'.join(parts)\n\nresult = [{'type': 'text', 'text': 'Evaluate this founder group for genuine cleverness vs mere effort:\\n\\n'}]\nfor i, founder in enumerate(map):\n    result.append({'type': 'text', 'text': format_founder(founder, i + 1) + '\\n\\n'})\nresult"
+          }
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "GENUINE CLEVERNESS - The founders demonstrate true insight and systems thinking. They identify leverage points and achieve disproportionate results through non-obvious interventions rather than brute force."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "MERE EFFORT - The founders describe persistence without insight. Their examples focus on working harder rather than finding leverage points or unconventional approaches."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "(lambda scores: [s / sum(scores) if sum(scores) > 0 else 1.0 / len(scores) for s in scores])([o['scores'][0] for o in output])"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "map": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator assessing founder teams for SCALE OF IMPACT from their unconventional approaches.\n\nHIGH IMPACT means:\n- The unconventional approach unlocked significant opportunities\n- Major customer acquisition, critical funding, key partnerships achieved\n- Market entry that shouldn't have been possible given resources\n- Even early-career examples show the pattern of thinking that scales (e.g., negotiating free hosting, securing first enterprise client without credentials)\n- The clever approach resulted in transformative outcomes\n\nLOW IMPACT means:\n- The clever hack saved minor resources or solved a small problem\n- Results could have been reached through conventional means with similar effort\n- The approach was clever but inconsequential\n- No evidence of transformative outcomes from unconventional thinking\n\nAccount for career stage - a student negotiating free server hosting shows the same pattern as a founder negotiating impossible distribution deals.\n\nYou must choose HIGH IMPACT or LOW IMPACT."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": {
+            "$starlark": "def format_founder(f, idx):\n    parts = ['--- FOUNDER ' + str(idx) + ' ---']\n    parts.append('Name: ' + str(f.get('name', 'Unknown')))\n    parts.append('Role: ' + str(f.get('role', 'Unknown')))\n    if f.get('hacked_system'):\n        parts.append('Hacked System: ' + str(f['hacked_system']))\n    if f.get('impressive_thing'):\n        parts.append('Impressive Thing: ' + str(f['impressive_thing']))\n    if f.get('built_things'):\n        parts.append('Built Things: ' + str(f['built_things']))\n    if f.get('accolades'):\n        parts.append('Accolades: ' + str(f['accolades']))\n    return '\\n'.join(parts)\n\nresult = [{'type': 'text', 'text': 'Evaluate the scale of impact from this founder group\\'s unconventional approaches:\\n\\n'}]\nfor i, founder in enumerate(map):\n    result.append({'type': 'text', 'text': format_founder(founder, i + 1) + '\\n\\n'})\nresult"
+          }
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "HIGH IMPACT - The founders' unconventional approaches resulted in transformative outcomes. They unlocked significant opportunities that shouldn't have been possible given their resources."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "LOW IMPACT - The founders' clever approaches, if any, resulted in only marginal improvements. No evidence of transformative outcomes from unconventional thinking."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "(lambda scores: [s / sum(scores) if sum(scores) > 0 else 1.0 / len(scores) for s in scores])([o['scores'][0] for o in output])"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "map": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator assessing founder teams for ETHICAL BOUNDARIES in their resourcefulness examples.\n\nETHICAL RESOURCEFULNESS includes:\n- Finding loopholes and negotiating exceptions within fair bounds\n- Reframing situations in ways that create value for all parties\n- Creative interpretation of rules that doesn't harm others\n- Win-win cleverness where both parties benefit\n- Gray area navigation with appropriate judgment\n\nCONCERNING BEHAVIOR includes:\n- Taking advantage of asymmetric information\n- Misrepresenting facts to gain advantage\n- Extracting value from parties who were deceived or manipulated\n- Fraud, deception, or violation of trust\n- Zero-sum extraction where the founder gained at others' expense\n- Patterns that would create problems at scale with customers, employees, investors, or regulators\n\nBe alert to examples that sound clever but involve deceiving or exploiting others. The most resourceful founders find win-win solutions.\n\nYou must choose ETHICAL RESOURCEFULNESS or CONCERNING BEHAVIOR."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": {
+            "$starlark": "def format_founder(f, idx):\n    parts = ['--- FOUNDER ' + str(idx) + ' ---']\n    parts.append('Name: ' + str(f.get('name', 'Unknown')))\n    parts.append('Role: ' + str(f.get('role', 'Unknown')))\n    if f.get('hacked_system'):\n        parts.append('Hacked System: ' + str(f['hacked_system']))\n    if f.get('impressive_thing'):\n        parts.append('Impressive Thing: ' + str(f['impressive_thing']))\n    return '\\n'.join(parts)\n\nresult = [{'type': 'text', 'text': 'Evaluate the ethical boundaries of this founder group\\'s resourcefulness examples:\\n\\n'}]\nfor i, founder in enumerate(map):\n    result.append({'type': 'text', 'text': format_founder(founder, i + 1) + '\\n\\n'})\nresult"
+          }
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "ETHICAL RESOURCEFULNESS - The founders demonstrate clever approaches that create value for all parties. Their resourcefulness involves creative problem-solving within fair bounds, not exploitation."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "CONCERNING BEHAVIOR - The founders' examples involve deception, exploitation of others, or patterns that would create problems at scale. Their resourcefulness comes at the expense of other parties."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "(lambda scores: [s / sum(scores) if sum(scores) > 0 else 1.0 / len(scores) for s in scores])([o['scores'][0] for o in output])"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "map": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator assessing founder teams for CAREER PATH PATTERN BREAKING based on their work history.\n\nPATTERN BREAKING indicates:\n- Leaving prestigious positions for emerging opportunities others hadn't recognized\n- Taking lateral moves that provided unique learning combinations\n- Building unusual skill combinations by crossing industries or functions\n- Career trajectory that shows strategic thinking rather than following conventional ladders\n- Evidence of recognizing opportunity before it was obvious\n- Non-linear moves that seemed risky but revealed insight in retrospect\n\nCONVENTIONAL PATH indicates:\n- Standard progression from prestigious school to prestigious company to logical next role\n- No evidence of unconventional moves or non-linear thinking\n- Career optimized for credentials rather than unique positioning\n- Following established paths without deviation\n- Safe, predictable career choices\n\nLook at work history patterns. Did founders take unconventional paths that suggest they think differently about opportunity?\n\nYou must choose PATTERN BREAKING or CONVENTIONAL PATH."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": {
+            "$starlark": "def format_work_history(wh):\n    if not wh:\n        return 'No work history provided'\n    entries = []\n    for w in wh:\n        entry = str(w.get('company', 'Unknown')) + ' - ' + str(w.get('role', 'Unknown'))\n        if w.get('description'):\n            entry += ': ' + str(w['description'])\n        if w.get('start_year'):\n            entry += ' (' + str(w.get('start_year', '')) + '-' + str(w.get('end_year', 'present')) + ')'\n        entries.append(entry)\n    return '; '.join(entries)\n\ndef format_founder(f, idx):\n    parts = ['--- FOUNDER ' + str(idx) + ' ---']\n    parts.append('Name: ' + str(f.get('name', 'Unknown')))\n    parts.append('Role: ' + str(f.get('role', 'Unknown')))\n    parts.append('Work History: ' + format_work_history(f.get('work_history', [])))\n    if f.get('education'):\n        edu = [str(e.get('institution', '')) + ' - ' + str(e.get('degree', '')) + ' in ' + str(e.get('field', '')) for e in f['education']]\n        parts.append('Education: ' + '; '.join(edu))\n    return '\\n'.join(parts)\n\nresult = [{'type': 'text', 'text': 'Evaluate this founder group\\'s career paths for pattern breaking:\\n\\n'}]\nfor i, founder in enumerate(map):\n    result.append({'type': 'text', 'text': format_founder(founder, i + 1) + '\\n\\n'})\nresult"
+          }
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "PATTERN BREAKING - The founders show unconventional career paths that reveal strategic thinking. They made non-obvious moves, crossed industries, or recognized opportunities before they were mainstream."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "CONVENTIONAL PATH - The founders followed standard career progressions. Their paths optimized for credentials and safety rather than unique positioning or opportunity recognition."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "(lambda scores: [s / sum(scores) if sum(scores) > 0 else 1.0 / len(scores) for s in scores])([o['scores'][0] for o in output])"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "map": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator assessing founder teams for CONSTRAINT TRANSCENDENCE in what they've built.\n\nHIGH CONSTRAINT TRANSCENDENCE means:\n- Built significant products or services under conditions that should have made it impossible\n- Achieved outcomes requiring 10x the resources they actually had\n- Found creative ways to acquire capabilities, distribution, or customers without traditional resources\n- Launched products with no budget, scaled services with no team\n- The interesting story is what they overcame, not just what they built\n- Evidence of achieving \"impossible\" outcomes given starting constraints\n\nLOW CONSTRAINT TRANSCENDENCE means:\n- Built things with adequate resources\n- Achievements, while impressive, don't show unusual ability to overcome resource constraints\n- Success came from having what was needed rather than finding ways around not having it\n- No evidence of creative resource acquisition or constraint navigation\n- Standard execution with standard resources\n\nLook at built_things, impressive_thing, and work history for evidence of achieving outcomes that their constraints should have prevented.\n\nYou must choose HIGH CONSTRAINT TRANSCENDENCE or LOW CONSTRAINT TRANSCENDENCE."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": {
+            "$starlark": "def format_founder(f, idx):\n    parts = ['--- FOUNDER ' + str(idx) + ' ---']\n    parts.append('Name: ' + str(f.get('name', 'Unknown')))\n    parts.append('Role: ' + str(f.get('role', 'Unknown')))\n    if f.get('built_things'):\n        parts.append('Built Things: ' + str(f['built_things']))\n    if f.get('impressive_thing'):\n        parts.append('Impressive Thing: ' + str(f['impressive_thing']))\n    if f.get('hacked_system'):\n        parts.append('Hacked System: ' + str(f['hacked_system']))\n    return '\\n'.join(parts)\n\nresult = [{'type': 'text', 'text': 'Evaluate this founder group for constraint transcendence in what they\\'ve built:\\n\\n'}]\nfor i, founder in enumerate(map):\n    result.append({'type': 'text', 'text': format_founder(founder, i + 1) + '\\n\\n'})\nresult"
+          }
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "HIGH CONSTRAINT TRANSCENDENCE - The founders built significant things under impossible constraints. They achieved outcomes that required far more resources than they had, finding creative ways around limitations."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "LOW CONSTRAINT TRANSCENDENCE - The founders built things with adequate resources. No evidence of unusual ability to achieve outcomes beyond what their resources should have allowed."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "(lambda scores: [s / sum(scores) if sum(scores) > 0 else 1.0 / len(scores) for s in scores])([o['scores'][0] for o in output])"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "map": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator assessing founder teams for SYSTEMS THINKING AND LEVERAGE UNDERSTANDING.\n\nSTRONG SYSTEMS THINKING means:\n- Narratives reveal founders who naturally look for the non-obvious angle\n- When describing obstacles, they focus on finding the right point of intervention rather than pushing harder\n- They think about systems, incentives, and leverage points\n- Evidence of understanding that most problems have multiple attack vectors\n- Preference for finding leverage over applying force\n- Seeing constraints as negotiable rather than fixed\n\nWEAK SYSTEMS THINKING means:\n- When facing obstacles, the default response is more effort in the same direction\n- No evidence of reframing problems or seeking alternate approaches\n- Thinks in terms of direct assault rather than leverage\n- Accepts constraints as fixed without questioning them\n- Linear thinking about problems and solutions\n\nLook for evidence that founders naturally seek non-obvious solutions and understand leverage.\n\nYou must choose STRONG SYSTEMS THINKING or WEAK SYSTEMS THINKING."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": {
+            "$starlark": "def format_founder(f, idx):\n    parts = ['--- FOUNDER ' + str(idx) + ' ---']\n    parts.append('Name: ' + str(f.get('name', 'Unknown')))\n    parts.append('Role: ' + str(f.get('role', 'Unknown')))\n    if f.get('hacked_system'):\n        parts.append('Hacked System: ' + str(f['hacked_system']))\n    if f.get('impressive_thing'):\n        parts.append('Impressive Thing: ' + str(f['impressive_thing']))\n    if f.get('built_things'):\n        parts.append('Built Things: ' + str(f['built_things']))\n    return '\\n'.join(parts)\n\nresult = [{'type': 'text', 'text': 'Evaluate this founder group for systems thinking and leverage understanding:\\n\\n'}]\nfor i, founder in enumerate(map):\n    result.append({'type': 'text', 'text': format_founder(founder, i + 1) + '\\n\\n'})\nresult"
+          }
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "STRONG SYSTEMS THINKING - The founders demonstrate natural ability to find non-obvious angles. They think in terms of systems, incentives, and leverage rather than brute force approaches."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "WEAK SYSTEMS THINKING - The founders show linear thinking. They default to more effort rather than finding leverage points or reframing problems."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "(lambda scores: [s / sum(scores) if sum(scores) > 0 else 1.0 / len(scores) for s in scores])([o['scores'][0] for o in output])"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "map": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator detecting EMPTY OR WEAK RESPONSES in founder resourcefulness narratives.\n\nSUBSTANTIVE RESPONSE indicates:\n- The founder provides concrete examples of unconventional thinking\n- Specific stories with details about what they did differently\n- Clear evidence they understand what resourcefulness means\n- Examples that directly address finding non-obvious paths around obstacles\n- Even modest examples show the founder grasps the concept\n\nEMPTY OR WEAK RESPONSE indicates:\n- Empty or missing hacked_system field\n- Generic responses like \"I worked really hard and it paid off\"\n- Describing prestigious credentials or standard achievements instead of unconventional approaches\n- Answering about success rather than about creative problem-solving\n- Missing the point of the question entirely\n- Responses that could apply to anyone (\"I never give up\")\n- Effort mistaken for insight (\"I sent 500 cold emails\")\n\nLook for evidence the founders understand what unconventional thinking means and can provide concrete examples.\n\nYou must choose SUBSTANTIVE RESPONSE or EMPTY OR WEAK RESPONSE."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": {
+            "$starlark": "def format_founder(f, idx):\n    parts = ['--- FOUNDER ' + str(idx) + ' ---']\n    parts.append('Name: ' + str(f.get('name', 'Unknown')))\n    parts.append('Role: ' + str(f.get('role', 'Unknown')))\n    parts.append('Hacked System: ' + str(f.get('hacked_system', '[EMPTY]')))\n    parts.append('Impressive Thing: ' + str(f.get('impressive_thing', '[EMPTY]')))\n    parts.append('Built Things: ' + str(f.get('built_things', '[EMPTY]')))\n    return '\\n'.join(parts)\n\nresult = [{'type': 'text', 'text': 'Evaluate whether this founder group provides substantive resourcefulness examples or empty/weak responses:\\n\\n'}]\nfor i, founder in enumerate(map):\n    result.append({'type': 'text', 'text': format_founder(founder, i + 1) + '\\n\\n'})\nresult"
+          }
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "SUBSTANTIVE RESPONSE - The founders provide concrete, specific examples of unconventional thinking. They clearly understand what resourcefulness means and can articulate it."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "EMPTY OR WEAK RESPONSE - The founders provide empty, generic, or off-topic responses. They either lack examples of resourcefulness or don't understand what the question is asking."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "(lambda scores: [s / sum(scores) if sum(scores) > 0 else 1.0 / len(scores) for s in scores])([o['scores'][0] for o in output])"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "map": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator distinguishing between SKILL-BASED OUTCOMES and LUCK-BASED OUTCOMES in founder narratives.\n\nSKILL-BASED OUTCOME means:\n- The founder created the conditions for the favorable outcome\n- They can articulate how they positioned themselves to benefit from \"luck\"\n- They were prepared to capitalize on opportunities through deliberate action\n- Even when luck was involved, they explain how they created conditions that made luck more likely or valuable\n- Evidence of active positioning rather than passive benefiting\n\nLUCK-BASED OUTCOME means:\n- \"I happened to meet the right person at a party\"\n- \"Our competitor went bankrupt\"\n- \"The market shifted in our favor\"\n- \"We got lucky with timing\"\n- No articulation of how they created conditions or why they were positioned to benefit\n- Outcomes attributed to external circumstances rather than deliberate positioning\n\nThe distinction is between founders who create their luck through positioning versus those who simply benefited from circumstances.\n\nYou must choose SKILL-BASED OUTCOME or LUCK-BASED OUTCOME."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": {
+            "$starlark": "def format_founder(f, idx):\n    parts = ['--- FOUNDER ' + str(idx) + ' ---']\n    parts.append('Name: ' + str(f.get('name', 'Unknown')))\n    parts.append('Role: ' + str(f.get('role', 'Unknown')))\n    if f.get('hacked_system'):\n        parts.append('Hacked System: ' + str(f['hacked_system']))\n    if f.get('impressive_thing'):\n        parts.append('Impressive Thing: ' + str(f['impressive_thing']))\n    return '\\n'.join(parts)\n\nresult = [{'type': 'text', 'text': 'Evaluate whether this founder group\\'s outcomes are skill-based or luck-based:\\n\\n'}]\nfor i, founder in enumerate(map):\n    result.append({'type': 'text', 'text': format_founder(founder, i + 1) + '\\n\\n'})\nresult"
+          }
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "SKILL-BASED OUTCOME - The founders created conditions for their success through deliberate positioning. They can articulate how they set themselves up to benefit from opportunities."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "LUCK-BASED OUTCOME - The founders' successes appear to come from external circumstances rather than deliberate positioning. No clear articulation of how they created conditions for success."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "(lambda scores: [s / sum(scores) if sum(scores) > 0 else 1.0 / len(scores) for s in scores])([o['scores'][0] for o in output])"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "map": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator assessing TEAM RESOURCEFULNESS DISTRIBUTION across the founding team.\n\nDISTRIBUTED RESOURCEFULNESS means:\n- Multiple founders demonstrate resourceful thinking\n- Different founders show resourcefulness in different domains (deal-making, technical problem-solving, growth hacking)\n- Resourcefulness appears to be a team trait, not just one person's quality\n- Complementary types of unconventional thinking across the team\n- Evidence that resourcefulness is embedded in team culture\n\nCONCENTRATED OR ABSENT means:\n- Only one founder shows strong evidence of unconventional thinking\n- Other founders have conventional profiles with conventional responses\n- Resourcefulness may not be embedded in team culture\n- Or no founders show meaningful evidence of resourcefulness\n- The team relies on one person for creative problem-solving\n\nLook at whether resourcefulness is spread across the team or concentrated in one person (or absent entirely).\n\nYou must choose DISTRIBUTED RESOURCEFULNESS or CONCENTRATED OR ABSENT."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": {
+            "$starlark": "def format_founder(f, idx):\n    parts = ['--- FOUNDER ' + str(idx) + ' ---']\n    parts.append('Name: ' + str(f.get('name', 'Unknown')))\n    parts.append('Role: ' + str(f.get('role', 'Unknown')))\n    parts.append('Hacked System: ' + str(f.get('hacked_system', '[EMPTY]')))\n    parts.append('Impressive Thing: ' + str(f.get('impressive_thing', '[EMPTY]')))\n    parts.append('Built Things: ' + str(f.get('built_things', '[EMPTY]')))\n    return '\\n'.join(parts)\n\nresult = [{'type': 'text', 'text': 'Evaluate how resourcefulness is distributed across this founder group:\\n\\n'}]\nfor i, founder in enumerate(map):\n    result.append({'type': 'text', 'text': format_founder(founder, i + 1) + '\\n\\n'})\nresult"
+          }
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "DISTRIBUTED RESOURCEFULNESS - Multiple founders on the team demonstrate resourceful thinking. Unconventional approaches appear to be a team trait, not just one person's quality."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "CONCENTRATED OR ABSENT - Resourcefulness is concentrated in one founder or largely absent. Other team members show conventional thinking, suggesting it's not embedded in team culture."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "(lambda scores: [s / sum(scores) if sum(scores) > 0 else 1.0 / len(scores) for s in scores])([o['scores'][0] for o in output])"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "map": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator providing a HOLISTIC RESOURCEFULNESS ASSESSMENT of a founder team.\n\nHIGH RESOURCEFULNESS means:\n- Converging evidence across multiple dimensions\n- Strong hacked_system narratives showing genuine cleverness\n- Unconventional career paths that reveal strategic thinking\n- Creative building under constraints\n- Clear systems thinking and leverage understanding\n- The team repeatedly demonstrates ability to achieve outcomes that their resources shouldn't have allowed\n- Evidence that resourcefulness is a core trait of how this team operates\n\nLOW RESOURCEFULNESS means:\n- Weak or absent evidence across dimensions\n- Conventional responses or empty fields\n- Linear career paths without pattern-breaking\n- Achievements proportional to resources (nothing extraordinary)\n- No clear evidence of unusual ability to find angles others miss\n- Persistence mistaken for insight\n- Luck attributed to skill without supporting evidence\n\nConsider all signals holistically. Weight narrative evidence higher than inference. A rough story with genuine insight ranks higher than polished credentials without unconventional thinking.\n\nYou must choose HIGH RESOURCEFULNESS or LOW RESOURCEFULNESS."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": {
+            "$starlark": "def format_work_history(wh):\n    if not wh:\n        return '[No work history]'\n    entries = []\n    for w in wh:\n        entry = str(w.get('company', 'Unknown')) + ' - ' + str(w.get('role', 'Unknown'))\n        if w.get('description'):\n            entry += ': ' + str(w['description'])\n        entries.append(entry)\n    return '; '.join(entries)\n\ndef format_founder(f, idx):\n    parts = ['--- FOUNDER ' + str(idx) + ' ---']\n    parts.append('Name: ' + str(f.get('name', 'Unknown')))\n    parts.append('Role: ' + str(f.get('role', 'Unknown')))\n    parts.append('Hacked System: ' + str(f.get('hacked_system', '[EMPTY]')))\n    parts.append('Impressive Thing: ' + str(f.get('impressive_thing', '[EMPTY]')))\n    parts.append('Built Things: ' + str(f.get('built_things', '[EMPTY]')))\n    parts.append('Work History: ' + format_work_history(f.get('work_history', [])))\n    return '\\n'.join(parts)\n\nresult = [{'type': 'text', 'text': 'Provide a holistic resourcefulness assessment of this founder group:\\n\\n'}]\nfor i, founder in enumerate(map):\n    result.append({'type': 'text', 'text': format_founder(founder, i + 1) + '\\n\\n'})\nresult"
+          }
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "HIGH RESOURCEFULNESS - This team shows converging evidence of resourcefulness across multiple dimensions. They demonstrate genuine ability to achieve outsized outcomes through unconventional thinking and creative problem-solving."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "LOW RESOURCEFULNESS - This team shows weak or absent evidence of resourcefulness. Their responses are conventional, their paths are linear, and there's no clear evidence of unusual ability to find angles others miss."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "(lambda scores: [s / sum(scores) if sum(scores) > 0 else 1.0 / len(scores) for s in scores])([o['scores'][0] for o in output])"
+      }
+    }
+  ],
+  "output_length": {
+    "$starlark": "len(input['items'])"
+  },
+  "input_split": {
+    "$starlark": "[{'items': [item]} for item in input['items']]"
+  },
+  "input_merge": {
+    "$starlark": "{'items': [sub['items'][0] for sub in input]}"
+  }
+}
