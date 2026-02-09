@@ -1,6 +1,6 @@
 {
   "type": "vector.function",
-  "description": "Rank founder groups by resourcefulness and unconventional thinking. Evaluates hacked_system narratives for genuine cleverness vs mere effort, career paths for pattern-breaking, built_things for constraint transcendence, and overall evidence of systems thinking and leverage-finding. Returns a probability distribution where higher scores indicate greater demonstrated resourcefulness.",
+  "description": "Rank founder groups by resourcefulness. Evaluates hacked_system narratives for genuine cleverness, career paths for pattern-breaking, built_things for constraint transcendence, and systems thinking. Returns a probability distribution.",
   "input_schema": {
     "type": "object",
     "description": "Input for ranking founder groups by resourcefulness and unconventional thinking",
