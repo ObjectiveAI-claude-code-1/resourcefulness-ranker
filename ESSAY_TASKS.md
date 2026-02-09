@@ -1,278 +1,390 @@
-# ESSAY_TASKS.md: Tasks for Resourcefulness Ranker
+# Resourcefulness Ranker: Task Definitions
 
-This document defines the key evaluation tasks that the resourcefulness-ranker function must perform to assess founder groups according to the philosophy and criteria established in ESSAY.md.
+This document defines the evaluation tasks that the resourcefulness-ranker function must perform. Each task evaluates a specific dimension of resourcefulness, producing a probability distribution over founder groups. The tasks are organized into five major categories aligned with the evaluation dimensions in the essay, plus team-level assessments.
 
 ---
 
-## Task 1: Genuine Cleverness vs. Mere Effort
+## Category 1: Creative Problem-Solving Tasks
 
-**Purpose:** Evaluate whether the founder's `hacked_system` response demonstrates true insight and systems thinking versus brute force persistence.
+### Task 1.1: System Hack Quality
+
+**Purpose:** Evaluate the quality of `hacked_system` responses from founders, assessing whether they demonstrate genuine creative problem-solving.
 
 **Evaluation Criteria:**
-- Does the response show identification of leverage points and non-obvious interventions?
-- Does it reveal understanding of where disproportionate returns come from small interventions?
-- Or does it simply describe working harder, making more calls, or applying uniform effort?
+- Does the story describe genuine creativity (seeing the world differently) versus just working harder?
+- Is there evidence of deep system understanding before finding a creative path around it?
+- Was the navigation ethical (within the spirit of rules) versus deceptive?
+- Did the creative approach achieve concrete, meaningful outcomes?
+- Is the scale of the hack proportionate and impressive (getting a meeting with a CEO > gaming a loyalty program)?
 
-**Positive Response:** The founder describes finding a fulcrum—understanding how a system works and identifying an unconventional point of intervention that achieved outsized results relative to effort. Examples: recognizing that conference speaker dinners were decision-making venues and positioning as the organizer; identifying that a competitor's weakness created an opportunity for a specific positioning.
+**Response Options:**
+- WEAK - Generic claims ("I cold emailed someone"), vague stories without specifics, minor system gaming, unethical behavior, or no hacked_system story provided
+- STRONG - Genuinely creative solution demonstrating system understanding, ethical navigation, concrete outcomes, and appropriate scale
 
-**Negative Response:** The founder describes persistence without insight. Examples: "I cold-called 200 companies until one said yes"; "I worked 80-hour weeks until we hit our goals"; "I sent hundreds of emails until someone responded." These show grit but not resourcefulness.
+**Input:** A single founder group with all founder data
+
+**Output:** Normalized score contributing to probability distribution
 
 ---
 
-## Task 2: Scale of Impact from Unconventional Approaches
+### Task 1.2: Impressive Achievement Authenticity
 
-**Purpose:** Assess the magnitude of outcomes achieved through the founder's unconventional thinking.
+**Purpose:** Evaluate the `impressive_thing` field to determine if accomplishments demonstrate genuine resourcefulness or merely privilege/conventional success.
 
 **Evaluation Criteria:**
-- Did the clever approach result in transformative outcomes or merely marginal improvements?
-- What was the scale of impact—did it unlock a market, secure a critical partnership, or save modest resources?
-- Accounting for career stage, does the impact demonstrate the pattern of thinking that scales?
+- Was the accomplishment achieved against the odds or with substantial advantages?
+- Does it demonstrate the founder's own agency versus institutional support?
+- Is the achievement verifiable or merely self-reported?
+- Does it show creative problem-solving or just hard work within conventional paths?
+- Is the achievement appropriately scaled to context (age, resources available)?
 
-**High Impact:** The unconventional approach unlocked significant opportunities—major customer acquisition, critical funding, key partnerships, or market entry that shouldn't have been possible given resources. Even early-career examples (negotiating free hosting, securing first enterprise client without credentials) show the pattern.
+**Response Options:**
+- CONVENTIONAL - Achievements that follow expected paths, rely heavily on privilege/access, or lack specific evidence of creative agency
+- EXCEPTIONAL - Achievements that demonstrate genuine resourcefulness through creative paths, overcoming obstacles, or disproportionate outcomes relative to inputs
 
-**Low Impact:** The clever hack saved minor resources, solved a small problem, or achieved results that could have been reached through conventional means with similar effort. The approach was clever but inconsequential.
+**Input:** A single founder group with all founder data
+
+**Output:** Normalized score contributing to probability distribution
 
 ---
 
-## Task 3: Ethical Boundaries in Resourcefulness
+## Category 2: Unconventional Path Tasks
 
-**Purpose:** Distinguish between creative rule interpretation and unethical behavior in the founder's examples.
+### Task 2.1: Non-Linear Career Trajectory
+
+**Purpose:** Evaluate whether founders have taken unconventional paths to success based on their education and work history.
 
 **Evaluation Criteria:**
-- Does the example show win-win cleverness or zero-sum extraction?
-- Did the approach involve creative interpretation of rules, or exploitation of parties who didn't understand what they were agreeing to?
-- Would this pattern of behavior create problems at scale with customers, employees, investors, or regulators?
+- Does the career path follow standard progressions (good school → good job → startup) or show creative detours?
+- Is there evidence of success in roles the founder was "unqualified" for on paper?
+- Did the founder create their own opportunities rather than following existing paths?
+- Are there gaps in the resume that were filled with meaningful self-directed activity?
+- Does education history show alternative credentials or value creation during school?
 
-**Ethical Resourcefulness:** Finding loopholes, negotiating exceptions, reframing situations in ways that create value for all parties. Creative interpretation that didn't harm others. Gray area navigation with appropriate judgment.
+**Response Options:**
+- CONVENTIONAL PATH - Standard educational and professional progression through expected institutions and roles
+- UNCONVENTIONAL PATH - Non-linear trajectory demonstrating ability to create success through alternative routes, rapid unexpected advancement, or path independence
 
-**Concerning Behavior:** Taking advantage of asymmetric information. Misrepresenting facts to gain advantage. Extracting value from parties who were deceived or manipulated. Fraud, deception, or violation of trust. These patterns will create problems at scale.
+**Input:** A single founder group with all founder data
+
+**Output:** Normalized score contributing to probability distribution
 
 ---
 
-## Task 4: Transferability and Pattern Thinking
+### Task 2.2: Bootstrap Mentality Evidence
 
-**Purpose:** Determine whether the hacked_system example reveals a repeatable pattern of resourceful thinking or a one-time lucky break.
+**Purpose:** Assess whether founders have demonstrated ability to build without relying on external funding or institutional support.
 
 **Evaluation Criteria:**
-- Does the narrative suggest conscious methodology in approaching obstacles?
-- Are there hints of multiple examples or systematic application of resourcefulness?
-- Does the founder describe the approach in ways that suggest they understand why it worked and could apply similar thinking elsewhere?
+- Is there evidence of side projects, bootstrapped companies, or self-funded ventures?
+- Did founders create value during resource-constrained periods (school, early career)?
+- Is there a pattern of building before having "permission" or resources?
+- Do work history descriptions mention building with minimal resources?
+- Is there evidence of self-taught skills or alternative credential paths?
 
-**Repeatable Pattern:** The founder articulates the underlying principle, not just the specific tactic. Multiple examples emerge in the narrative. The description reveals a mental model for identifying leverage points across different situations.
+**Response Options:**
+- RESOURCE-DEPENDENT - Career shows reliance on institutional support, external funding, or well-resourced environments; little evidence of self-directed building
+- BOOTSTRAP-ORIENTED - Clear evidence of building without external support, self-directed learning, or creating value in resource-constrained environments
 
-**Isolated Incident:** The example sounds like a one-time occurrence without broader application. No underlying methodology is articulated. The founder got lucky once but shows no pattern of systematic unconventional thinking.
+**Input:** A single founder group with all founder data
+
+**Output:** Normalized score contributing to probability distribution
 
 ---
 
-## Task 5: Career Path Pattern Breaking
+## Category 3: Obstacle-Overcoming Tasks
 
-**Purpose:** Examine work history for evidence of unconventional career moves that reveal resourceful thinking.
+### Task 3.1: Adversity Response Pattern
+
+**Purpose:** Evaluate whether founders have faced significant obstacles and how they responded.
 
 **Evaluation Criteria:**
-- Did the founder make moves that didn't follow the prescribed path but revealed strategic thinking?
-- Are there lateral moves, industry jumps, or role expansions that show non-linear thinking?
-- Does the career show pattern-breaking or conventional progression?
+- Is there evidence of meaningful obstacles (personal, professional, structural, or market)?
+- Did the founder's response to obstacles demonstrate growth mindset versus victimhood?
+- Is there a pattern of bouncing back from setbacks?
+- Did obstacles lead to capability development, not just survival?
+- Are obstacles framed as context for growth rather than excuses for failure?
 
-**Pattern Breaking:** Leaving prestigious positions for emerging opportunities others hadn't recognized. Taking lateral moves that provided unique learning combinations. Building unusual skill combinations by crossing industries or functions. Career trajectory shows someone who thinks strategically rather than following conventional ladders.
+**Response Options:**
+- WEAK ADVERSITY RESPONSE - No evidence of meaningful obstacles, obstacles used as excuses, pattern of blaming external factors, or victimhood framing
+- STRONG ADVERSITY RESPONSE - Clear evidence of overcoming meaningful obstacles with growth mindset, learning from setbacks, and turning challenges into capability
 
-**Conventional Path:** Standard progression from prestigious school to prestigious company to logical next role. No evidence of unconventional moves or non-linear thinking. The path optimized for credentials rather than unique positioning.
+**Input:** A single founder group with all founder data
+
+**Output:** Normalized score contributing to probability distribution
 
 ---
 
-## Task 6: Arbitrage and Opportunity Recognition
+### Task 3.2: Persistence Pattern Evidence
 
-**Purpose:** Assess whether the founder's history shows ability to identify and act on opportunities before they're obvious.
+**Purpose:** Assess whether founders demonstrate a pattern of persistence through ambiguity and difficulty.
 
 **Evaluation Criteria:**
-- Has the founder repeatedly found themselves at valuable intersections of knowledge and unexploited opportunity?
-- Did they develop skills before market shifts made them valuable?
-- Do they show evidence of geographic, temporal, or structural arbitrage thinking?
+- Does work history show sustained effort in challenging environments?
+- Is there evidence of pushing through failed attempts to eventual success?
+- Do descriptions mention navigating uncertainty or ambiguity?
+- Is there evidence of staying power in difficult situations versus job-hopping at first difficulty?
+- Do founders show pattern of increasing responsibility over time despite setbacks?
 
-**Strong Arbitrage Recognition:** Joined industries just before disruption. Developed skills that became valuable after market shifts. Identified pricing inefficiencies in talent, markets, or information. Found opportunities in overlooked locations, timing windows, or structural gaps between markets.
+**Response Options:**
+- LOW PERSISTENCE - Short tenure patterns, lack of challenging environments, or no evidence of pushing through difficulty
+- HIGH PERSISTENCE - Pattern of sustained effort through challenges, evidence of persistence through ambiguity, and demonstrated staying power in difficult situations
 
-**Weak Arbitrage Recognition:** Career choices followed obvious trends after they were established. No evidence of anticipating shifts or positioning ahead of them. Opportunities pursued were already widely recognized.
+**Input:** A single founder group with all founder data
+
+**Output:** Normalized score contributing to probability distribution
 
 ---
 
-## Task 7: Role Transcendence and Initiative
+## Category 4: Scrappiness and Hustle Tasks
 
-**Purpose:** Evaluate whether founders consistently exceeded the boundaries of their defined roles.
+### Task 4.1: Built Things Evidence
+
+**Purpose:** Evaluate the `built_things` field and work history for concrete evidence of scrappy execution.
 
 **Evaluation Criteria:**
-- Did the founder build things outside their job description?
-- Did they solve problems they weren't asked to solve?
-- Does their history show treating positions as platforms rather than boxes?
+- Did founders ship products, launch companies, or create tangible outcomes?
+- Were things built with minimal capital and resources?
+- Did built things achieve meaningful traction (users, revenue, adoption)?
+- Is there evidence of speed (shipping quickly) versus endless planning?
+- Did founders wear multiple hats and do whatever was needed?
 
-**Strong Transcendence:** Consistent pattern of building beyond their role—creating tools, processes, or products that weren't part of their job. Taking initiative on problems outside their scope. Evidence of treating every position as an opportunity for broader impact.
+**Response Options:**
+- LIMITED BUILDING EVIDENCE - No concrete evidence of shipping products, building companies, or achieving traction; theoretical or planning-focused history
+- STRONG BUILDING EVIDENCE - Clear evidence of shipped products, launched ventures, meaningful traction achieved, and scrappy execution with limited resources
 
-**Weak Transcendence:** Performed well within defined roles but didn't expand beyond them. No evidence of self-directed initiative or building outside job requirements.
+**Input:** A single founder group with all founder data
+
+**Output:** Normalized score contributing to probability distribution
 
 ---
 
-## Task 8: Constraint Transcendence in Built Things
+### Task 4.2: Capital Efficiency Signals
 
-**Purpose:** Assess what founders built relative to the constraints they faced.
+**Purpose:** Assess whether founders have demonstrated ability to achieve results with minimal resources.
 
 **Evaluation Criteria:**
-- Did the founder launch products with no budget, scale services with no team, or achieve outcomes that required resources they didn't have?
-- What obstacles were overcome to build what they built?
-- Is the interesting story what they built, or what they overcame to build it?
+- Do built things, work history, or system hacks show capital-efficient approaches?
+- Is there evidence of creative distribution (finding users without paid marketing)?
+- Did founders achieve disproportionate outcomes relative to resources invested?
+- Is there evidence of customer focus (building what's needed) versus technical indulgence?
+- Do descriptions mention constraints as features rather than bugs?
 
-**High Constraint Transcendence:** Built significant products or services under conditions that should have made it impossible. Achieved outcomes requiring 10x the resources they had. Found creative ways to acquire capabilities, distribution, or customers without traditional resources.
+**Response Options:**
+- CAPITAL-INTENSIVE - History suggests reliance on well-funded environments, no evidence of resource constraints, or no evidence of efficient execution
+- CAPITAL-EFFICIENT - Clear evidence of achieving meaningful results with minimal resources, creative approaches to growth, and constraints leveraged as advantages
 
-**Low Constraint Transcendence:** Built things with adequate resources. Achievements, while impressive, don't show unusual ability to overcome resource constraints. Success came from having what was needed rather than finding ways around not having it.
+**Input:** A single founder group with all founder data
+
+**Output:** Normalized score contributing to probability distribution
 
 ---
 
-## Task 9: Impact Relative to Resources
+### Task 4.3: Early-Stage Startup Experience
 
-**Purpose:** Normalize achievements by the resources available to assess true creative leverage.
+**Purpose:** Evaluate whether founders have experience in resource-constrained startup environments.
 
 **Evaluation Criteria:**
-- What was the ratio of impact to resources expended?
-- Did the founder create disproportionate outcomes from limited inputs?
-- Would similar outcomes have required much greater resources from others?
+- Does work history include early-stage startups (pre-product-market fit)?
+- Is there experience with turnaround situations or building from scratch?
+- Did founders have roles with broad responsibility (wearing multiple hats)?
+- Is there experience building new functions or products within larger organizations?
+- Did founders have P&L responsibility or ownership of outcomes?
 
-**High Leverage:** Built product reaching thousands of users with zero funding. Achieved enterprise sales without sales team. Generated significant revenue with minimal capital. Created impact that "shouldn't have been possible" given starting resources.
+**Response Options:**
+- NO EARLY-STAGE EXPERIENCE - Work history shows only established companies, large organizations, or well-resourced environments
+- RELEVANT EARLY-STAGE EXPERIENCE - Clear experience in early-stage, resource-constrained environments with broad responsibility and ownership
 
-**Low Leverage:** Achievements were proportional to resources—more funding led to more growth, more team led to more output. No evidence of unusual leverage or efficiency in resource deployment.
+**Input:** A single founder group with all founder data
+
+**Output:** Normalized score contributing to probability distribution
 
 ---
 
-## Task 10: Systems Thinking and Leverage Understanding
+## Category 5: Network Leverage Tasks
 
-**Purpose:** Assess whether founders demonstrate understanding that problems have multiple attack vectors and that obvious approaches are often least effective.
+### Task 5.1: Network Building Evidence
+
+**Purpose:** Assess whether founders have demonstrated ability to build and leverage professional networks.
 
 **Evaluation Criteria:**
-- Do narratives show founders looking for different points of entry when facing resistance?
-- Do they understand that most problems can be approached from multiple angles?
-- Do they demonstrate preference for leverage over force?
+- Does work history include positions at well-connected companies where network building was possible?
+- Is there evidence of community leadership, speaking, writing, or content creation?
+- Do system hacks or impressive things demonstrate network leverage?
+- Is there evidence of advisory relationships or board positions?
+- Does the city location provide network advantages relevant to the venture?
 
-**Strong Systems Thinking:** Narratives reveal founders who naturally look for the non-obvious angle. When describing obstacles, they focus on finding the right point of intervention rather than pushing harder. They think about systems, incentives, and leverage points.
+**Response Options:**
+- LIMITED NETWORK EVIDENCE - No evidence of network building, isolated work history, or positions without relationship-building opportunities
+- STRONG NETWORK EVIDENCE - Clear evidence of intentional network cultivation, community involvement, or positions enabling relationship building
 
-**Weak Systems Thinking:** When facing obstacles, the default response is more effort in the same direction. No evidence of reframing problems or seeking alternate approaches. Thinks in terms of direct assault rather than leverage.
+**Input:** A single founder group with all founder data
+
+**Output:** Normalized score contributing to probability distribution
 
 ---
 
-## Task 11: Assumption Questioning
+### Task 5.2: Door-Opening Ability
 
-**Purpose:** Evaluate whether founders see constraints as negotiable rather than fixed.
+**Purpose:** Evaluate concrete evidence that founders can leverage relationships to access opportunities.
 
 **Evaluation Criteria:**
-- Do narratives show founders questioning what others take as given?
-- Is there evidence of treating "impossible" as "unexplored"?
-- Do they accept conventional limitations or probe them?
+- Is there evidence in hacked_system or impressive_thing of reaching decision-makers through relationships?
+- Does work history show progression that required network leverage (introductions, recommendations)?
+- Is there prior founding experience with successful fundraising?
+- Do accolades suggest recognition that required network access?
+- Is there evidence of being a connector (bridge building between networks)?
 
-**Strong Assumption Questioning:** Narratives reveal founders who automatically question "that's how it's done" or "that's not possible." They've successfully challenged assumptions others accepted. They see rules as suggestions and constraints as starting points for negotiation.
+**Response Options:**
+- LIMITED DOOR-OPENING - No evidence of leveraging relationships for access, entirely self-generated opportunities, or isolated career progression
+- DEMONSTRATED DOOR-OPENING - Clear evidence of using relationships to access opportunities, successful fundraising, or reaching key decision-makers through network leverage
 
-**Weak Assumption Questioning:** Accepts conventional wisdom and standard limitations. No evidence of probing whether stated constraints are actually fixed. Operates within given boundaries without questioning them.
+**Input:** A single founder group with all founder data
+
+**Output:** Normalized score contributing to probability distribution
 
 ---
 
-## Task 12: Optionality Creation
+## Category 6: Team-Level Assessment Tasks
 
-**Purpose:** Assess whether founders structure situations to create multiple paths to success.
+### Task 6.1: Team Commitment Alignment
+
+**Purpose:** Assess whether the founding team has aligned commitment levels.
 
 **Evaluation Criteria:**
-- Do they build platforms rather than products?
-- Do they develop relationships that can be leveraged in multiple directions?
-- Do they structure situations to benefit from uncertainty?
+- Are all founders committing exclusively, or is there misalignment?
+- Does equity distribution reflect commitment levels?
+- Are any founders still in school while others are full-time?
+- Is there evidence of staged commitment that makes sense for the venture stage?
+- Does the team have a technical co-founder if building a technical product?
 
-**Strong Optionality Creation:** Evidence of building flexible foundations rather than narrow solutions. Relationships and assets created that have multiple potential uses. Decisions that preserve options rather than committing to single paths.
+**Response Options:**
+- MISALIGNED COMMITMENT - Founders have different commitment levels, equity doesn't match contribution, or missing key roles
+- ALIGNED COMMITMENT - Founders have matching commitment levels, equity reflects contribution, and team composition makes sense
 
-**Weak Optionality Creation:** Narrow focus on single outcomes. Resources committed to specific paths without fallback options. No evidence of thinking about how to benefit from uncertainty or maintain flexibility.
+**Input:** A single founder group with all founder data
+
+**Output:** Normalized score contributing to probability distribution
 
 ---
 
-## Task 13: Empty or Conventional Response Detection
+### Task 6.2: Complementary Resourcefulness Styles
 
-**Purpose:** Identify founders whose hacked_system field is empty or contains generic non-answers.
+**Purpose:** Evaluate whether team members bring complementary types of resourcefulness.
 
 **Evaluation Criteria:**
-- Is the field empty or nearly empty?
-- Does the response describe conventional accomplishments rather than unconventional thinking?
-- Does the founder seem to misunderstand what the question is asking?
+- Do founders have different professional backgrounds (technical + commercial, etc.)?
+- Do resourcefulness signals (hacked_system, built_things) show different styles?
+- Is there diversity in educational paths and credential types?
+- Could different founders leverage different networks and opportunities?
+- Does the team avoid the "too many idea people" trap?
 
-**Concerning Signals:** Empty field. Responses like "I worked really hard and it paid off." Describing prestigious credentials or standard achievements. Answering about success rather than unconventional approaches. Missing the point entirely.
+**Response Options:**
+- HOMOGENEOUS TEAM - All founders with similar backgrounds, skills, and resourcefulness styles; lack of complementarity
+- COMPLEMENTARY TEAM - Founders bring diverse backgrounds, complementary skills, and different resourcefulness styles that cover more ground
 
-**Appropriate Response:** Even a modest example shows the founder understands the question and has some evidence of unconventional thinking. The response directly addresses finding non-obvious paths around obstacles.
+**Input:** A single founder group with all founder data
+
+**Output:** Normalized score contributing to probability distribution
 
 ---
 
-## Task 14: Effort Mistaken for Insight Detection
+### Task 6.3: Team Equity Distribution Coherence
 
-**Purpose:** Identify responses that describe persistence or brute force rather than resourcefulness.
+**Purpose:** Assess whether equity distribution reflects actual contribution and resourcefulness evidence.
 
 **Evaluation Criteria:**
-- Does the response describe volume of effort (many calls, long hours, repeated attempts) without any clever angle?
-- Is the approach one that anyone could have taken with sufficient persistence?
-- Is there any insight or leverage, or just industry?
+- Does equity split correlate with demonstrated resourcefulness and contribution potential?
+- Are there red flags like significantly uneven splits that don't match commitment?
+- Does the CEO/lead founder have appropriate equity for the role?
+- Is there a cliff/vesting structure implied by the stage and commitment?
+- Does equity distribution suggest healthy or dysfunctional team dynamics?
 
-**Effort, Not Insight:** "I called every company in the phone book." "I worked 100-hour weeks." "I sent 500 cold emails." "I kept trying until someone said yes." These show persistence—valuable but distinct from resourcefulness.
+**Response Options:**
+- CONCERNING EQUITY DISTRIBUTION - Equity splits that don't match demonstrated contribution, commitment, or resourcefulness; signs of dysfunction
+- COHERENT EQUITY DISTRIBUTION - Equity reflects contribution levels, commitment is aligned, and distribution suggests healthy team dynamics
 
-**Genuine Insight:** Even when effort was involved, there was a clever angle that made the effort more effective than it would have been for others. The approach itself, not just the volume, created the advantage.
+**Input:** A single founder group with all founder data
+
+**Output:** Normalized score contributing to probability distribution
 
 ---
 
-## Task 15: Luck vs. Skill Discrimination
+## Category 7: Holistic Assessment Tasks
 
-**Purpose:** Distinguish between founders who created conditions for success and those who benefited from circumstances.
+### Task 7.1: Overall Individual Resourcefulness
+
+**Purpose:** Provide a holistic assessment of the strongest individual founder's resourcefulness in each group.
 
 **Evaluation Criteria:**
-- Did the founder create the conditions for the favorable outcome, or did they benefit from external events?
-- Can they articulate how they positioned themselves to benefit from "luck"?
-- Was the outcome within their control or largely circumstantial?
+- Considering all signals (hacked_system, impressive_thing, built_things, work history, education), how resourceful is the most resourceful founder?
+- Is there at least one founder who demonstrates exceptional resourcefulness?
+- Quality over quantity: one exceptional signal outweighs multiple mediocre ones
+- Context matters: resourcefulness relative to circumstances and opportunities
+- Recent signals weighted more heavily than historical ones
 
-**Skill-Based Outcome:** Even when luck was involved, the founder can articulate how they created conditions that made luck more likely or more valuable. They positioned themselves at the right intersection. They were prepared to capitalize on opportunities.
+**Response Options:**
+- MODERATE INDIVIDUAL RESOURCEFULNESS - No single founder stands out as exceptionally resourceful; standard signals without exceptional evidence
+- EXCEPTIONAL INDIVIDUAL RESOURCEFULNESS - At least one founder demonstrates exceptional resourcefulness through creative problem-solving, unconventional paths, or scrappy execution
 
-**Luck-Based Outcome:** "I happened to meet the right person." "Our competitor went bankrupt." "The market shifted in our favor." No articulation of how they created the conditions or why they were positioned to benefit.
+**Input:** A single founder group with all founder data
+
+**Output:** Normalized score contributing to probability distribution
 
 ---
 
-## Task 16: Team Resourcefulness Distribution
+### Task 7.2: Collective Team Resourcefulness
 
-**Purpose:** Assess whether resourcefulness is distributed across the founding team or concentrated in one founder.
+**Purpose:** Provide a holistic assessment of the team's collective resourcefulness.
 
 **Evaluation Criteria:**
-- Do multiple founders show evidence of resourceful thinking, or just one?
-- Is resourcefulness core to the team culture or peripheral?
-- Do founders show complementary types of resourcefulness?
+- Does the team as a whole demonstrate combined resourcefulness greater than any individual?
+- Are there complementary resourcefulness styles that multiply rather than add?
+- Is there evidence of shared scrappy culture or values?
+- Would this team be able to navigate the inevitable obstacles of building a startup?
+- Does the team have the collective capability to find a way when no way exists?
 
-**Distributed Resourcefulness:** Multiple founders demonstrate resourceful thinking in different domains—one in deal-making, another in technical problem-solving, another in growth hacking. The pattern appears to be a team trait, not an individual one.
+**Response Options:**
+- MODERATE COLLECTIVE RESOURCEFULNESS - Team has standard combined capabilities; individual resourcefulness doesn't multiply at team level
+- EXCEPTIONAL COLLECTIVE RESOURCEFULNESS - Team demonstrates combined resourcefulness that exceeds sum of parts; complementary styles, shared values, and multiplied capabilities
 
-**Concentrated Resourcefulness:** Only one founder shows strong evidence of unconventional thinking. Others have conventional profiles with conventional responses. Suggests resourcefulness may not be embedded in team culture.
+**Input:** A single founder group with all founder data
+
+**Output:** Normalized score contributing to probability distribution
 
 ---
 
-## Task 17: Holistic Resourcefulness Assessment
+### Task 7.3: Startup-Readiness Resourcefulness
 
-**Purpose:** Provide overall assessment of team resourcefulness considering all evidence.
+**Purpose:** Assess whether the team's demonstrated resourcefulness is relevant for startup building specifically.
 
 **Evaluation Criteria:**
-- Synthesize all signals: hacked_system narratives, career paths, built_things, impressive_thing, work history patterns
-- Weight evidence appropriately—direct narrative evidence weighted higher than inference
-- Assess the coherence of the resourcefulness story across multiple data points
+- Is the demonstrated resourcefulness applicable to startup challenges (capital constraints, talent competition, credibility building)?
+- Do the specific resourcefulness signals translate to startup contexts?
+- Is there evidence of entrepreneurial resourcefulness versus corporate/academic resourcefulness?
+- Would this team's resourcefulness help in early-stage, pre-product-market-fit challenges?
+- Are the founders ready to do whatever it takes to make the startup succeed?
 
-**High Resourcefulness:** Converging evidence across multiple dimensions. Strong narratives, unconventional career paths, creative building under constraints, clear systems thinking. The team repeatedly demonstrates ability to achieve outcomes that their resources shouldn't have allowed.
+**Response Options:**
+- LIMITED STARTUP RELEVANCE - Resourcefulness demonstrated in contexts that don't translate well to startup building; corporate/academic/institutional settings
+- HIGH STARTUP RELEVANCE - Resourcefulness signals clearly applicable to startup challenges; entrepreneurial mindset, relevant constraints overcome, and startup-ready capabilities
 
-**Low Resourcefulness:** Weak or absent evidence across dimensions. Conventional responses, linear career paths, achievements proportional to resources. No clear evidence of unusual ability to find angles others miss.
+**Input:** A single founder group with all founder data
+
+**Output:** Normalized score contributing to probability distribution
 
 ---
 
-## Summary: Task Integration
+## Summary
 
-These 17 tasks examine resourcefulness from multiple angles:
+The resourcefulness-ranker function performs **16 evaluation tasks** organized into 7 categories:
 
-**Hacked System Analysis (Tasks 1-4):** Direct evaluation of the crown jewel narrative field—assessing cleverness, impact, ethics, and repeatability.
+1. **Creative Problem-Solving (2 tasks):** System Hack Quality, Impressive Achievement Authenticity
+2. **Unconventional Path (2 tasks):** Non-Linear Career Trajectory, Bootstrap Mentality Evidence  
+3. **Obstacle-Overcoming (2 tasks):** Adversity Response Pattern, Persistence Pattern Evidence
+4. **Scrappiness and Hustle (3 tasks):** Built Things Evidence, Capital Efficiency Signals, Early-Stage Startup Experience
+5. **Network Leverage (2 tasks):** Network Building Evidence, Door-Opening Ability
+6. **Team-Level Assessment (3 tasks):** Team Commitment Alignment, Complementary Resourcefulness Styles, Team Equity Distribution Coherence
+7. **Holistic Assessment (3 tasks):** Overall Individual Resourcefulness, Collective Team Resourcefulness, Startup-Readiness Resourcefulness
 
-**Career Evidence (Tasks 5-7):** Indirect signals from work history—pattern breaking, arbitrage recognition, and role transcendence.
-
-**Building Evidence (Tasks 8-9):** Assessment of what founders built relative to constraints and resources available.
-
-**Thinking Patterns (Tasks 10-12):** Evaluation of underlying mental models—systems thinking, assumption questioning, optionality creation.
-
-**Negative Signal Detection (Tasks 13-15):** Identification of red flags—empty responses, effort-as-insight confusion, luck-dressed-as-skill.
-
-**Team Assessment (Tasks 16-17):** Holistic evaluation at the team level—distribution of resourcefulness and overall synthesis.
-
-The function should combine these evaluations to produce a probability distribution identifying the founder group with the greatest demonstrated resourcefulness and unconventional thinking.
+Each task produces a probability distribution over the input founder groups, which are combined to produce the final ranking. The combination weights should favor holistic assessments and direct resourcefulness signals (hacked_system, built_things) over derived signals (education prestige, company names).

@@ -1,226 +1,288 @@
-# Resourcefulness Ranker: An Essay on Evaluating Founder Ingenuity
+# Resourcefulness Ranker: Philosophy and Design Essay
 
-## Purpose and Vision
+## Introduction
 
-The **resourcefulness-ranker** is a vector function designed to identify the founder team that exhibits the greatest capacity for unconventional thinking and creative problem-solving. In the startup ecosystem, resourcefulness is perhaps the most undervalued yet essential founder trait—the ability to achieve outsized outcomes from limited resources, to find angles others miss, and to create leverage where none apparently exists.
+The **Resourcefulness Ranker** is an ObjectiveAI function designed to evaluate and rank founder groups based on their demonstrated resourcefulness—their ability to overcome obstacles, find unconventional paths to success, and create value from constrained circumstances. This function produces a probability distribution over founder groups, identifying which teams exhibit the highest potential for navigating the inevitable challenges of building a startup.
 
-This function does not evaluate credentials, pedigree, or conventional markers of success. Instead, it peers into the evidence of how founders think, how they've navigated constraints, and whether they possess the particular brand of cleverness that separates transformative entrepreneurs from competent operators.
+Resourcefulness is perhaps the most predictive quality in founders. Technical skill can be hired, domain expertise can be acquired, and capital can be raised—but the fundamental ability to solve problems with whatever tools are at hand, to make progress when the obvious path is blocked, and to turn constraints into creative advantages is innate to the individual and often cannot be taught.
 
 ## The Philosophy of Resourcefulness
 
-Resourcefulness is not mere intelligence. It is not education. It is not even raw capability. Resourcefulness is the ability to see systems as malleable rather than fixed—to understand that rules, markets, and constraints are often more negotiable than they appear. The resourceful founder looks at a wall and sees a door others missed. They look at scarcity and see opportunity for arbitrage. They look at established conventions and ask "why?" rather than "how do I comply?"
+### What is Resourcefulness?
 
-This quality is desperately difficult to assess through traditional means. Résumés reveal credentials. Interviews reveal presentation skills. References reveal likeability. But resourcefulness reveals itself only through evidence—through the concrete instances where a founder bent reality through cleverness rather than brute force.
+Resourcefulness is not merely "having resources"—it is the opposite. Resourcefulness emerges precisely when resources are scarce. It is the capacity to:
 
-## Input Structure
+1. **Create something from nothing**: Finding ways to achieve outcomes without the conventional inputs
+2. **Transform constraints into opportunities**: Reframing limitations as creative forcing functions
+3. **Navigate systems**: Understanding and working within (or around) complex systems to achieve goals
+4. **Leverage relationships**: Building and activating networks to unlock doors that money cannot open
+5. **Persist through ambiguity**: Continuing to make progress when the path is unclear
 
-The function accepts an array of founder groups, where each group represents a founding team being evaluated. Each founder within a group provides:
+The truly resourceful founder looks at a closed door and sees windows, backdoors, and walls that can be broken through. They possess what Paul Graham calls "relentless resourcefulness"—the combination of determination and adaptability that allows them to make progress regardless of circumstances.
 
-**Biographical Information:**
-- Name, age, gender, city, role
-- Equity percentage (indicating stake and commitment structure)
-- Technical founder status (revealing team composition)
-- School enrollment and exclusive commitment status
+### Why Resourcefulness Matters for Startups
 
-**Experience Signals:**
-- Education history (institutions, degrees, fields)
-- Work history (companies, roles, achievements)
+Startups are fundamentally resource-constrained endeavors attempting to accomplish outsized outcomes. The journey from idea to successful company is an obstacle course of:
 
-**Critical Narrative Fields:**
-- `hacked_system`: A description of a time the founder found an unconventional way around obstacles
-- `impressive_thing`: The most impressive accomplishment they can point to
-- `built_things`: Evidence of creation and execution
-- `accolades`: Recognition received
+- **Capital constraints**: Never having enough money to do things the "right" way
+- **Talent constraints**: Competing with better-funded companies for scarce human capital
+- **Credibility constraints**: Being unknown and unproven in markets dominated by incumbents
+- **Time constraints**: Racing against burn rate, competitors, and market timing
+- **Knowledge constraints**: Learning while doing, often in unfamiliar domains
 
-The function outputs a probability distribution across founder groups, where higher probabilities indicate teams with greater demonstrated resourcefulness.
+Resourceful founders don't merely survive these constraints—they thrive within them. They find the asymmetric advantages that their constraints enable: moving faster because they can't afford bureaucracy, innovating because they can't afford the conventional approach, and building deeper relationships because they can't afford to lose any single customer.
 
-## Evaluating Resourcefulness: The Core Signals
+## Input Schema and Data Philosophy
 
-### 1. The Quality of Hacked Systems
+### The Structure of Founder Group Data
 
-The `hacked_system` field is the crown jewel of this evaluation. When a founder describes a time they found an unconventional path through obstacles, they reveal their mental model of how the world works. We must evaluate these responses across multiple dimensions:
+The function accepts an array of founder groups, where each group is an array of individual founders. This structure reflects the reality that startups are built by teams, and resourcefulness must be evaluated both at the individual and collective level.
 
-**Genuine Cleverness vs. Mere Effort**
+Each founder object contains:
 
-The first distinction is between insight and industry. A response like "I cold-called 200 companies until one said yes" demonstrates persistence, which is valuable, but not resourcefulness. Contrast this with "I noticed that conference speaker dinners were the only place where VPs of Engineering actually made decisions, so I volunteered to organize them and positioned myself as the connector." The latter shows systems thinking—understanding leverage points rather than applying force uniformly.
+**Core Required Fields:**
+- `name`: The founder's identifier
+- `role`: Their position (CEO, CTO, etc.)
+- `percent_equity`: Ownership stake, revealing team dynamics and commitment distribution
+- `technical_founder`: Boolean indicating technical capability
+- `in_school`: Whether currently enrolled, relevant to time commitment
+- `commit_exclusively`: Whether this is their sole focus
 
-True resourcefulness involves identifying non-obvious interventions. It's finding the fulcrum, not pushing harder. The resourceful founder asks: "Where in this system is there disproportionate return on a small intervention?" They understand that most effort is wasted on the wrong problems, and that finding the right problem is itself the innovation.
+**Optional Contextual Fields:**
+- `age`: Provides context for accomplishment timing
+- `gender`: For analysis purposes
+- `city`: Geographic context and network implications
+- `education`: Array of educational history with institution, degree, field, and year
+- `work_history`: Array of professional experience with company, title, start_year, end_year, and description
 
-**Scale of Impact**
+**Resourcefulness Signal Fields:**
+- `hacked_system`: Stories of creatively navigating or circumventing systems
+- `impressive_thing`: Notable accomplishments demonstrating exceptional capability
+- `built_things`: Evidence of shipping products or creating tangible outcomes
+- `accolades`: External validation and recognition
 
-A clever hack that saved a few hundred dollars reveals something different than one that unlocked a market. We must assess not just the ingenuity of the approach but the magnitude of what it achieved. Did the unconventional thinking result in transformative outcomes, or merely marginal improvements?
+### Why This Data Structure?
 
-However, we must be careful here. Early in a career, a founder may not have had opportunities for large-scale impact. A student who figured out how to get free server hosting for their first project by negotiating a case study arrangement shows the same pattern of thinking as a founder who later negotiates impossible distribution deals.
+The schema is designed to capture both hard signals (work history, education, roles) and soft signals (system hacks, impressive accomplishments). The soft signals are often more predictive of resourcefulness because they capture the *how* behind achievements, not just the *what*.
 
-**Ethical Boundaries**
+A prestigious pedigree (Stanford CS, Google, YC) provides signal, but a founder who built a profitable side business while working full-time at a demanding job demonstrates resourcefulness more directly. The schema allows us to capture both dimensions.
 
-Resourcefulness exists on a spectrum, and at one end lies ethical violation. We must distinguish between:
+## Evaluation Dimensions
 
-- *Creative interpretation of rules*: Finding loopholes, negotiating exceptions, reframing situations. This is positive signal.
-- *Gray area navigation*: Pushing boundaries in ways that are technically permissible but require judgment calls. Neutral to positive signal depending on context.
-- *Exploitation of asymmetric information*: Taking advantage of parties who didn't understand what they were agreeing to. Negative signal.
-- *Outright fraud or deception*: Lying, misrepresenting, or harming others for gain. Strong negative signal.
+### 1. Creative Problem-Solving (hacked_system)
 
-The most resourceful founders often push boundaries, but they do so within a framework of fairness. They find win-win cleverness rather than zero-sum extraction. When someone describes "hacking" a system in ways that left others worse off, it reveals a mindset that will eventually create problems—with customers, employees, investors, or regulators.
+The `hacked_system` field is perhaps the most direct signal of resourcefulness. It asks: "When have you creatively navigated or circumvented a system to achieve a goal?"
 
-**Transferability of the Pattern**
+**What We're Looking For:**
 
-Does the hacked system example reveal a repeatable pattern of thinking, or a one-time lucky break? We should look for evidence that the founder approaches problems systematically with a resourcefulness lens, not that they stumbled upon one clever solution. Multiple examples in the narrative, or a description that reveals conscious methodology, are stronger signals than isolated incidents.
+- **Genuine Creativity**: Solutions that required seeing the world differently, not just working harder
+- **System Understanding**: Evidence of deeply understanding how systems work before finding ways around them
+- **Ethical Navigation**: Working within the spirit of rules while finding unexpected paths, not lying or cheating
+- **Concrete Outcomes**: Actual results achieved through the creative approach, not just clever ideas
+- **Appropriate Scale**: The hack should be proportionate—getting a meeting with a CEO is more impressive than gaming a loyalty program
 
-### 2. Unconventional Career Paths
+**Examples of Strong Signals:**
+- Getting a sold-out product by contacting the manufacturer directly and offering to write a testimonial
+- Gaining entry to an exclusive event by offering to volunteer and then staying for the actual event
+- Accessing expensive data by proposing a research partnership with the company that owns it
+- Building a customer base before having a product by creating valuable content in the space
+- Getting press coverage for a launch by creating a newsworthy angle rather than hiring a PR firm
 
-Work history reveals much about how a founder thinks. The conventional path—prestigious university to prestigious company to logical next step—demonstrates capability but not necessarily resourcefulness. We should examine career trajectories for evidence of:
+**Examples of Weak Signals:**
+- Generic "I cold emailed someone and they responded"
+- Gaming minor systems (loyalty points, referral programs) without meaningful outcome
+- Vague claims without specific details or outcomes
+- Unethical behavior presented as clever (lying, misrepresentation)
 
-**Pattern Breaking**
+### 2. Unconventional Paths to Success
 
-Did the founder make moves that didn't make sense at the time but revealed strategic thinking in retrospect? Leaving a comfortable position to pursue an emerging opportunity. Taking a lateral move that provided unique learning. These patterns suggest someone who doesn't simply follow the prescribed path.
+This dimension examines whether founders have found non-standard routes to achievement. Conventional success (good school → good job → startup) is fine, but unconventional paths often indicate higher resourcefulness.
 
-**Arbitrage Recognition**
+**What We're Looking For:**
 
-Some founders have repeatedly found themselves at the intersection of valuable knowledge and unexploited opportunity. They worked in an industry just as it was being disrupted. They developed skills that weren't valued until a market shift made them essential. Pattern-matching to opportunity is a form of career resourcefulness.
+- **Non-Linear Trajectories**: Career paths that don't follow the standard progression but still lead to strong outcomes
+- **Bootstrap Mentality**: Evidence of building without relying on external funding or institutional support
+- **Alternative Credentials**: Achievements that substitute for or exceed traditional credentials
+- **Path Independence**: Success that came from creating new paths rather than following existing ones
 
-**Role Transcendence**
+**Signals from Education:**
+- Dropped out but achieved success regardless
+- Non-traditional educational path (bootcamps, self-taught, alternative credentials)
+- Attended less prestigious institutions but achieved outsized outcomes
+- Created value during education (companies, significant projects) rather than just consuming it
 
-Did the founder consistently exceed the boundaries of their role? Did they build things that weren't in their job description? Did they solve problems they weren't asked to solve? This reveals someone who sees their position as a platform rather than a box.
+**Signals from Work History:**
+- Rapid advancement that defied normal progression
+- Success in roles they were "unqualified" for on paper
+- Created their own roles or companies rather than following standard paths
+- Achieved results in environments with minimal resources
 
-**Lateral Learning**
+### 3. Evidence of Overcoming Significant Obstacles
 
-Founders who have moved across industries, functions, or domains often develop unusual perspective combinations. The person who was a professional poker player before becoming a product manager brings pattern recognition about risk, psychology, and decision-making that purely linear paths don't provide.
+Resourcefulness is best revealed in adversity. This dimension looks for evidence that founders have faced and overcome substantial challenges.
 
-### 3. Creative Problem-Solving in Built Things
+**Categories of Obstacles:**
 
-The `built_things` and `impressive_thing` fields provide evidence of execution married to creativity. We must look for:
+- **Personal Obstacles**: Health challenges, family circumstances, financial hardship
+- **Professional Obstacles**: Failed companies, job losses, industry downturns
+- **Structural Obstacles**: Discrimination, lack of access, geographic isolation
+- **Market Obstacles**: Building in hostile competitive environments, regulatory challenges
 
-**Constraint Transcendence**
+**What We're Looking For:**
 
-What did the founder build under constraints that should have made it impossible? Did they launch a product with no budget? Scale a service with no team? Achieve outcomes that required resources they didn't have? The interesting question isn't what they built, but what they overcame to build it.
+- **Proportionate Response**: How founders responded to obstacles relative to their severity
+- **Learning and Growth**: Evidence that obstacles led to capability development, not just survival
+- **Persistence Patterns**: Repeated evidence of bouncing back, not just single instances
+- **Narrative Coherence**: How founders frame their challenges—victimhood vs. growth mindset
 
-**Novel Approaches**
+**Red Flags:**
+- No evidence of obstacles (may indicate lack of ambition or risk-taking)
+- Obstacles used as excuses rather than context
+- Pattern of blaming external factors for failures
 
-Did the thing they built embody a non-obvious approach? Did they solve a problem differently than incumbents? Did they find a wedge others missed? The way someone builds reveals how they think.
+### 4. Scrappiness and Hustle in Past Ventures
 
-**Impact Relative to Resources**
+This dimension examines concrete evidence of building things with limited resources. Scrappiness is resourcefulness in action.
 
-A founder who built a modest product that reached thousands of users with zero dollars demonstrates more resourcefulness than one who built a similar product with millions in funding. We must normalize for the resources available to assess true creative leverage.
+**Signals from `built_things`:**
+- Products launched with minimal capital
+- Companies bootstrapped to profitability
+- Side projects that achieved meaningful traction
+- Open source contributions that gained adoption
+- Communities built from scratch
 
-### 4. Systems Thinking and Overlooked Angles
+**What Distinguishes Scrappy Building:**
+- **Capital Efficiency**: Results achieved per dollar spent
+- **Speed**: Shipping quickly and iterating rather than planning endlessly
+- **Customer Focus**: Building what customers need, not what's technically interesting
+- **Creative Distribution**: Finding users without paid marketing
+- **Wearing Multiple Hats**: Doing whatever needs to be done regardless of role
 
-Beyond specific anecdotes, we should assess the overall pattern of how founders think:
+**Evidence from Work History:**
+- Early-stage startup experience (pre-product-market fit)
+- Turnaround situations where they did more with less
+- Building new functions or products within larger organizations
+- Roles with P&L responsibility in constrained environments
 
-**Do they understand leverage?**
+### 5. Network Leverage and Door-Opening Ability
 
-Some people push harder when facing resistance. Resourceful founders look for different points of entry. They understand that most problems have multiple attack vectors, and that the obvious one is often the least effective.
+The ability to access people, resources, and opportunities through relationships is a crucial form of resourcefulness. This examines founders' demonstrated ability to leverage networks.
 
-**Do they question assumptions?**
+**What We're Looking For:**
 
-Resourcefulness requires seeing the contingent nature of constraints. What others take as fixed, resourceful founders see as negotiable. What others see as impossible, resourceful founders see as unexplored.
+- **Access Evidence**: Stories of reaching decision-makers, investors, partners, or customers through relationship leverage
+- **Network Building**: Evidence of intentionally cultivating valuable relationships
+- **Reciprocity Mindset**: Giving value to networks, not just extracting
+- **Bridge Building**: Connecting disparate networks and communities
 
-**Do they create optionality?**
+**Signals:**
+- Prior founding experience with successful fundraising
+- Work history at well-connected companies (but evidence of leveraging those connections)
+- Advisory relationships or board positions
+- Community leadership roles
+- Speaking engagements, writing, or content that builds audience
 
-The resourceful founder creates multiple paths to success. They build platforms rather than products. They develop relationships that can be leveraged in multiple directions. They structure situations to benefit from uncertainty rather than being damaged by it.
+**Nuance:**
+Network effects compound. A founder who has raised money before can raise again more easily. A founder who knows key people in an industry has structural advantages. But raw network access without evidence of leveraging it is less meaningful than demonstrated ability to open doors.
 
-## Positive Signals: Evidence of Resourcefulness
+## Team Dynamics and Collective Resourcefulness
 
-When evaluating founder groups, we should weight heavily the following positive signals:
+### Individual vs. Collective Assessment
 
-**Negotiating Impossible Deals**
+Resourcefulness must be evaluated at both the individual and team level. A team's collective resourcefulness is not simply the sum of individual scores.
 
-Founders who have convinced parties to agree to terms that seemed impossible demonstrate deep understanding of incentives and leverage. Getting a enterprise pilot from a Fortune 500 with no product and no traction. Convincing a key hire to join for below-market compensation. Securing distribution partnerships that should have required more credibility. These examples show founders who understand that negotiation is not about position but about understanding what the other party actually needs.
+**Team Composition Considerations:**
 
-**Finding Overlooked Growth Channels**
+- **Complementary Skills**: Do team members' resourcefulness manifest in complementary ways?
+- **Shared Values**: Is there evidence of shared scrappy culture?
+- **Division of Labor**: Can different founders leverage different types of resourcefulness?
+- **Equity Distribution**: Does equity reflect actual contribution and commitment?
 
-Before the obvious channels become obvious, someone sees them first. The founder who figured out that posting helpful answers in niche forums would drive their first thousand users demonstrates channel thinking. The one who realized that buying expired domains related to their industry and redirecting traffic would work demonstrates unconventional acquisition mindset. Growth through non-obvious channels is a form of resourcefulness.
+### Team Red Flags
 
-**Creating Leverage from Unexpected Sources**
+- All founders with similar backgrounds (no diversity of resourcefulness styles)
+- Misaligned commitment levels (some exclusive, some part-time)
+- Equity distributions that don't match contribution
+- No technical co-founder for technical products
+- Too many "idea people" with no evidence of execution
 
-Leverage can come from surprising places. A founder who turned their lack of funding into a narrative advantage ("bootstrap purity"). One who leveraged their geographic location in a second-tier city into a talent arbitrage opportunity. One who turned an apparent weakness (no industry experience) into a strength (unencumbered by industry assumptions). These reframing moves reveal resourceful thinking.
+### Team Green Flags
 
-**Arbitrage Recognition**
+- Complementary founder profiles (technical + commercial, etc.)
+- Prior working relationship with evidence of effective collaboration
+- Shared experience of overcoming obstacles together
+- Aligned commitment (all exclusive, or intentional staged commitment)
 
-The ability to spot inefficiencies—whether in markets, talent pools, technologies, or information flows—and act on them before they're priced in. This could be geographic arbitrage (hiring talent in overlooked locations), temporal arbitrage (seeing trends before they're obvious), or structural arbitrage (exploiting gaps between different markets or systems).
+## Weighting and Scoring Philosophy
 
-**Resource Multiplication**
+### Signal Quality Over Quantity
 
-Doing more with less is the essence of startup resourcefulness. But some founders take this further—they find ways to make resources generate more resources. Getting customers to become evangelists. Getting investors to become advisors. Getting early users to become content creators. These multiplicative approaches show sophisticated resourcefulness.
+A single exceptional signal of resourcefulness outweighs multiple mediocre signals. One story of genuinely creative problem-solving that led to meaningful outcomes is worth more than a resume full of conventional achievements.
 
-## Negative Signals: Evidence Against Resourcefulness
+### Recency and Relevance
 
-Equally important is identifying absence of resourcefulness or concerning patterns:
+Recent signals are more predictive than historical ones. Resourcefulness demonstrated five years ago may not reflect current capabilities. Additionally, resourcefulness in contexts similar to the startup being built is more relevant than resourcefulness in unrelated domains.
 
-**Empty or Conventional Responses**
+### Verified vs. Claimed
 
-When the `hacked_system` field is empty or contains generic responses ("I worked really hard and it paid off"), it suggests one of two things: either the founder has never exhibited resourceful thinking, or they don't recognize it as a pattern worth highlighting. Both are concerning. The first indicates a conventional mindset. The second indicates lack of self-awareness about what makes founders effective.
+Signals that can be externally verified (companies built, products shipped, roles held) carry more weight than self-reported stories (hacked systems, impressive things). But self-reported stories, when specific and detailed, are still valuable.
 
-**Effort Mistaken for Insight**
+### Context Matters
 
-"I called every company in the phone book" is not resourcefulness—it's persistence. Persistence is valuable but different. We should be skeptical of examples that describe brute force approaches without any leverage or cleverness.
+Resourcefulness is relative to circumstances. A first-generation college student who built a profitable business while working through school demonstrates more resourcefulness than a trust-fund recipient who launched a startup with family money.
 
-**Luck Dressed as Skill**
+## Output: Probability Distribution
 
-Some founders describe situations where they benefited from circumstances beyond their creation. "I happened to meet the right person at a party" or "Our competitor went out of business" are not evidence of resourcefulness unless the founder can articulate how they created the conditions for luck to matter.
+The function outputs a probability distribution over founder groups, where scores sum to approximately 1. This relative ranking approach:
 
-**Unethical Behavior**
+1. **Forces Comparison**: Avoids the trap of evaluating each team in isolation
+2. **Captures Uncertainty**: Probability distributions express confidence levels
+3. **Enables Downstream Use**: Can be combined with other signals (market, product, etc.)
 
-As discussed above, resourcefulness applied without ethical boundaries is concerning. Founders who describe extracting value from parties who didn't understand what was happening, or who violated trust to achieve outcomes, reveal a pattern that will create problems at scale.
+Higher scores indicate teams that demonstrate stronger signals across the resourcefulness dimensions. The distribution should be interpretable as: "Given limited information, what is the probability that this team is the most resourceful of the set?"
 
-**Missing the Point**
+## Ethical Considerations
 
-Some founders, when asked about unconventional thinking, describe conventional accomplishments. They answer with prestigious credentials, standard career achievements, or status markers. This reveals that they don't understand what the question is asking, which itself is signal about their mental models.
+### Avoiding Bias
 
-**Correlation with Conventional Success Markers**
+Resourcefulness manifests differently across backgrounds, cultures, and circumstances. The function must:
 
-Paradoxically, founders with extremely prestigious backgrounds sometimes show less resourcefulness—they've never needed it. When the path was smooth, there was no need to find alternate routes. We should be skeptical when impressive credentials are accompanied by absence of constraint-navigation stories.
+- Not over-index on Western cultural markers of resourcefulness
+- Recognize that different obstacles require different types of resourcefulness
+- Avoid penalizing founders for lack of opportunities (vs. lack of execution on opportunities)
+- Consider that some demographics have systematically less access to credentialing institutions
 
-## The Team Dimension
+### What We're Not Measuring
 
-This function evaluates founder *groups*, not individuals. Team composition affects how we interpret individual resourcefulness:
+This function explicitly does not measure:
+- Intelligence (smart founders can lack resourcefulness)
+- Technical depth (deep expertise is different from scrappy execution)
+- Industry expertise (domain knowledge is separate from resourcefulness)
+- Likeability (charm is not resourcefulness)
 
-**Complementary Resourcefulness**
+### Avoiding Survivor Bias
 
-The ideal team has founders who are resourceful in different dimensions. One founder who excels at deal-making paired with one who excels at technical problem-solving under constraints creates multiplicative resourcefulness.
+Evidence of overcoming obstacles should not be confused with evidence that obstacles don't matter. A founder who succeeded despite disadvantages is impressive, but the disadvantages were still real impediments.
 
-**Diffusion of Evidence**
+## Use Cases
 
-In larger teams, we should expect to see resourcefulness distributed. It's concerning if only one founder shows the pattern while others are conventional. This suggests the resourcefulness may not be core to the team's culture.
+### Primary Use Case: Founder Evaluation for Investment
 
-**Collective Track Record**
+Investors evaluating early-stage companies can use this function to rank founder groups by resourcefulness, providing one input into investment decisions.
 
-Have the founders worked together before? Have they demonstrated resourcefulness as a unit? Team resourcefulness is different from aggregated individual resourcefulness.
+### Secondary Use Cases
 
-## Calibration and Discrimination
+- **Accelerator Selection**: Ranking applicants for competitive programs
+- **Team Formation**: Evaluating potential co-founder combinations
+- **Self-Assessment**: Founders understanding their own resourcefulness gaps
+- **Mentorship Matching**: Pairing founders with mentors based on complementary resourcefulness styles
 
-The function must discriminate effectively between teams. In practice, this means:
+## Conclusion
 
-**Avoiding False Positives**
+The Resourcefulness Ranker codifies a crucial insight about startup success: the most predictive quality in founders is not their credentials, not their ideas, and not even their execution to date—it is their fundamental capability to overcome obstacles with whatever resources are at hand.
 
-Not everyone who describes something as unconventional was actually being resourceful. We must assess claims critically, looking for concrete evidence and genuine insight rather than taking self-descriptions at face value.
+By systematically evaluating creative problem-solving, unconventional paths, obstacle-overcoming, scrappiness, and network leverage, this function provides a structured assessment of the quality most correlated with startup success: relentless, creative, ethical resourcefulness.
 
-**Avoiding False Negatives**
+The function recognizes that resourcefulness is demonstrated through action, not claimed through narrative. It looks for concrete evidence, proportionate to circumstances, of founders who have found ways when ways did not exist, built things when resources were scarce, and opened doors when doors were closed.
 
-Some genuinely resourceful founders are modest or don't recognize their patterns as unusual. We must look for signal even in understated descriptions. Sometimes the most resourceful people describe extraordinary things as if they were obvious.
-
-**Handling Incomplete Information**
-
-When fields are sparse, we must infer from available information. Work history can reveal resourcefulness even without narrative responses. Education paths can show pattern-breaking. We should not over-penalize founders who simply provided less text if other signals are strong.
-
-**Comparative Assessment**
-
-The function produces a relative ranking, not absolute scores. A founder group that would score moderately in an exceptional cohort might rank first in a weaker one. We must assess each group in the context of the specific comparison set.
-
-## The Output: Probability Distribution
-
-The function outputs a probability distribution summing to approximately 1, where each value represents the relative likelihood that the corresponding founder group exhibits the greatest resourcefulness. This probabilistic framing acknowledges:
-
-- Uncertainty in assessment from limited information
-- Legitimate disagreement about how to weight different signals
-- The possibility that multiple teams exhibit comparable resourcefulness
-
-A high-confidence output (one team with probability approaching 1) indicates clear separation. A diffuse output (probabilities spread across teams) indicates genuine comparability.
-
-## Conclusion: Why Resourcefulness Matters
-
-Startups are, by definition, attempts to create something from nearly nothing. Every startup faces resource constraints, competitive pressure, and seemingly insurmountable obstacles. The teams that succeed are not always the most credentialed or the best-funded. They are often the most resourceful—the ones who found ways to achieve outcomes that their constraints should have made impossible.
-
-This function attempts to surface that quality. By examining how founders have navigated obstacles, found unconventional paths, and created leverage from unexpected sources, we can identify teams most likely to exhibit this essential entrepreneurial trait. The resourcefulness-ranker looks past résumés and credentials to find evidence of the particular cleverness that defines the most effective founders.
-
-In selecting the ONE team with the greatest resourcefulness and unconventional thinking, we are identifying the team most likely to find ways to win even when—especially when—the odds suggest they shouldn't.
+In a world where startups are defined by their constraints, the founders who thrive are those who transform constraints into creative fuel. The Resourcefulness Ranker identifies these founders.

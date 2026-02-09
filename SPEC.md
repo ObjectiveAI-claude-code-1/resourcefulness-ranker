@@ -1,21 +1,32 @@
-Create a vector function that ranks founder groups by their resourcefulness and unconventional thinking.
+A vector.function that ranks founder groups by their resourcefulness and ability to overcome obstacles.
 
-Input schema:
-- type: object with 'items' property
-- items: array of founder groups (each group is an array of founder objects)
-- minItems: 2
-- Each founder object has: name (string), age (integer), gender (string), city (string), role (string), percent_equity (integer), technical_founder (boolean), in_school (boolean), commit_exclusively (boolean), education (array), work_history (array), hacked_system (string), impressive_thing (string), built_things (string), accolades (string)
-- Required fields per founder: name, role, percent_equity, technical_founder, in_school, commit_exclusively
+Input Schema (MUST MATCH EXACTLY - use these exact property names):
+- items: array of founder groups, each team is an array of founder objects
+- Each founder object has:
+  - name: string (required)
+  - role: string (required) - e.g., CEO, CTO
+  - percent_equity: integer (required)
+  - technical_founder: boolean (required)
+  - in_school: boolean (required)
+  - commit_exclusively: boolean (required)
+  - age: integer (optional)
+  - gender: string (optional)
+  - city: string (optional)
+  - education: array of objects with properties {institution: string, degree: string, field: string, year: integer} (optional)
+  - work_history: array of objects with properties {company: string, title: string, start_year: integer, end_year: integer, description: string} (optional)
+  - hacked_system: string (optional)
+  - impressive_thing: string (optional)
+  - built_things: string (optional)
+  - accolades: string (optional)
 
-This is a vector function that outputs a probability distribution across founder groups.
+IMPORTANT: education items use 'institution' (not 'school') and 'year' (not 'graduation_year')
+IMPORTANT: work_history items use 'title' (not 'role')
 
-Evaluate resourcefulness by examining:
-1. Quality of hacked_system responses - genuine cleverness, scale of impact, ethical boundaries
-2. Evidence of unconventional career paths from work history
-3. Creative problem-solving in built_things or impressive_thing
-4. Systems thinking and ability to find angles others miss
+Evaluation criteria:
+1. Creative problem-solving (hacked_system responses)
+2. Ability to find unconventional paths to success
+3. Evidence of overcoming significant obstacles
+4. Scrappiness and hustle in past ventures
+5. Network leverage and ability to open doors
 
-Positive signals: Negotiating impossible deals, finding overlooked growth channels, creating leverage from unexpected sources, arbitrage opportunities
-Negative signals: Empty responses (conventional thinking), examples that are just 'working hard', unethical behavior, luck rather than insight
-
-Select the ONE team with the greatest resourcefulness and unconventional thinking.
+Output: Probability distribution over founder groups
